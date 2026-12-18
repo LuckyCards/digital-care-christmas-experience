@@ -7,7 +7,20 @@ import * as THREE from "three";
 import { useExperienceStore } from "@/store/useExperienceStore";
 import { LEDGarland } from "./LEDGarland";
 
-const PERSON_NAMES = new Set(["Aline", "Cacau", "GabrielGoes", "Helena", "Henderson", "Lucas", "Luiz", "Matheus", "Odirene", "Odorico", "Odorico_Verso.001", "Rebecca"]);
+const PERSON_LABELS = new Map([
+  ["Aline", "Aline Campos"],
+  ["Cacau", "Vanessa Cacau"],
+  ["GabrielGoes", "Gabriel Goes"],
+  ["Helena", "Helena"],
+  ["Henderson", "Henderson Vicente"],
+  ["Lucas", "Lucas Cardoso"],
+  ["Luiz", "Luiz Cl\u00e1udio"],
+  ["Matheus", "Matheus Abreu"],
+  ["Odirene", "Odirene Braga"],
+  ["Odorico", "Odorico Monteiro"],
+  ["Odorico_Verso.001", "Odorico Monteiro"],
+  ["Rebecca", "Rebecca Theophilo"],
+]);
 
 function Snowfall({ enabled, count, size, speedScale }: { enabled: boolean; count: number; size: number; speedScale: number }) {
   const points = useRef<THREE.Points>(null);
@@ -231,9 +244,9 @@ function SceneContent() {
     let personName: string | null = null;
     for (const intersection of event.intersections ?? [{ object: event.object }]) {
       let object: THREE.Object3D | null = intersection.object;
-      while (object && !PERSON_NAMES.has(object.name)) object = object.parent;
+      while (object && !PERSON_LABELS.has(object.name)) object = object.parent;
       if (object) {
-        personName = object.name === "Odorico_Verso.001" ? "Odorico" : object.name;
+        personName = PERSON_LABELS.get(object.name) ?? object.name;
         break;
       }
     }
