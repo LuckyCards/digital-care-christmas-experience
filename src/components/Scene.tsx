@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { useExperienceStore } from "@/store/useExperienceStore";
 import { LEDGarland } from "./LEDGarland";
 
+const PERSON_NAMES = new Set(["Aline", "Cacau", "GabrielGoes", "Helena", "Henderson", "Lucas", "Luiz", "Matheus", "Odirene", "Odorico", "Odorico_Verso.001", "Rebecca"]);
+
 function Snowfall({ enabled, count, size, speedScale }: { enabled: boolean; count: number; size: number; speedScale: number }) {
   const points = useRef<THREE.Points>(null);
   const { positions, speeds, phases } = useMemo(() => {
@@ -53,7 +55,9 @@ function SceneContent() {
   const rotateEnabled = useExperienceStore((state) => state.rotateEnabled);
   const lightsEnabled = useExperienceStore((state) => state.lightsEnabled);
   const snowEnabled = useExperienceStore((state) => state.snowEnabled);
+  const setHoveredPerson = useExperienceStore((state) => state.setHoveredPerson);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverClearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ploftAudio = useRef<AudioContext | null>(null);
   const clickCount = useRef(0);
   const frenzyStartedAt = useRef<number | null>(null);
@@ -184,10 +188,31 @@ function SceneContent() {
     oscillator.stop(context.currentTime + 0.2);
   };
 
-  const handleModelClick = (event: { object: THREE.Object3D; intersections?: Array<{ object: THREE.Object3D }>; stopPropagation: () => void }) => {
+  const handleModelClick = (event: { object: THREE.Object3D; intersections?: Array<{ object: THREE.Object3D; point: THREE.Vector3 }>; stopPropagation: () => void }) => {
     event.stopPropagation();
-    const hitObject = event.intersections?.[0]?.object ?? event.object;
-    const target = interactiveTargets.targetByObjectId.get(hitObject.id) ?? hitObject.userData.ploftTarget ?? null;
+    const targetHits = event.intersections?.flatMap((intersection) => {
+      const { object } = intersection;
+      let candidate: THREE.Object3D | null = object;
+      while (candidate) {
+        const target = interactiveTargets.targetByObjectId.get(candidate.id) ?? candidate.userData.ploftTarget ?? null;
+        if (target) {
+          if (target.name === "CADEIRA") {
+            const bounds = new THREE.Box3().setFromObject(target);
+            const center = bounds.getCenter(new THREE.Vector3());
+            const halfSize = bounds.getSize(new THREE.Vector3()).multiplyScalar(0.4);
+            bounds.min.copy(center).sub(halfSize);
+            bounds.max.copy(center).add(halfSize);
+            if (!bounds.containsPoint(intersection.point)) return [];
+          }
+          return [{ intersection, target }];
+        }
+        candidate = candidate.parent;
+      }
+      return [];
+    });
+    const selectedHit = targetHits?.find(({ target }) => target.name.startsWith("PRESENTE")) ?? targetHits?.[0];
+    const targetIntersection = selectedHit?.intersection;
+    const target = selectedHit?.target ?? null;
     if (!target) return;
     clickCount.current += 1;
     if (clickCount.current % 20 === 0) {
@@ -201,6 +226,25 @@ function SceneContent() {
     playPloft();
   };
 
+  const handlePersonPointerMove = (event: { object: THREE.Object3D; intersections?: Array<{ object: THREE.Object3D }>; clientX: number; clientY: number }) => {
+    if (hoverClearTimer.current) clearTimeout(hoverClearTimer.current);
+    let personName: string | null = null;
+    for (const intersection of event.intersections ?? [{ object: event.object }]) {
+      let object: THREE.Object3D | null = intersection.object;
+      while (object && !PERSON_NAMES.has(object.name)) object = object.parent;
+      if (object) {
+        personName = object.name === "Odorico_Verso.001" ? "Odorico" : object.name;
+        break;
+      }
+    }
+    setHoveredPerson(personName ? { name: personName, x: event.clientX, y: event.clientY } : null);
+  };
+
+  const handlePersonPointerOut = () => {
+    if (hoverClearTimer.current) clearTimeout(hoverClearTimer.current);
+    hoverClearTimer.current = setTimeout(() => setHoveredPerson(null), 80);
+  };
+
   return (
     <>
       <Environment files="/assets/NightSkyHDRI004_4K_HDR.exr" background resolution={1024} />
@@ -209,7 +253,7 @@ function SceneContent() {
       <pointLight position={[3, 4, 4]} intensity={75} distance={13} color="#ffc879" />
       <pointLight position={[-3, 3, -4]} intensity={85} distance={13} color="#4eaaa0" />
       <group ref={tree} position={[0, 0, -11.34]}>
-        <primitive object={scene} onClick={handleModelClick} />
+        <primitive object={scene} onClick={handleModelClick} onPointerMove={handlePersonPointerMove} onPointerOut={handlePersonPointerOut} />
         <LEDGarland enabled={lightsEnabled} protectedRoot={scene} />
       </group>
       <Stars radius={25} depth={12} count={180} factor={1.5} saturation={0} fade speed={0.2} />
@@ -221,7 +265,8 @@ function SceneContent() {
 }
 
 export function Scene() {
-  return <Canvas className="canvas" camera={{ position: [0.45, 4.6, 16], fov: 38, near: 0.1, far: 100 }} shadows gl={{ antialias: true }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}><SceneContent /></Canvas>;
+  const setHoveredPerson = useExperienceStore((state) => state.setHoveredPerson);
+  return <Canvas className="canvas" camera={{ position: [0.45, 4.6, 16], fov: 38, near: 0.1, far: 100 }} shadows gl={{ antialias: true }} onPointerLeave={() => setHoveredPerson(null)} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}><SceneContent /></Canvas>;
 }
 
 useGLTF.preload("/assets/ARVORE.glb");

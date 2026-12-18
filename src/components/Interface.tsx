@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleHelp, X } from "lucide-react";
+import { CircleHelp, Sparkles, X } from "lucide-react";
 import { AudioControl } from "./AudioControl";
 import { useExperienceStore } from "@/store/useExperienceStore";
 
@@ -25,9 +25,11 @@ export function Interface() {
   const setSnow = useExperienceStore((state) => state.setSnowEnabled);
   const setLeds = useExperienceStore((state) => state.setLightsEnabled);
   const setRotate = useExperienceStore((state) => state.setRotateEnabled);
+  const hoveredPerson = useExperienceStore((state) => state.hoveredPerson);
 
   return (
     <>
+      {hoveredPerson && <div className="person-tooltip" role="tooltip" style={{ left: hoveredPerson.x, top: hoveredPerson.y }}><span className="person-tooltip-icon"><Sparkles size={16} strokeWidth={1.8} /></span><span><small>ENFEITE ESPECIAL</small><strong>{hoveredPerson.name.replace(/([a-z])([A-Z])/g, "$1 $2")}</strong></span></div>}
       {tutorialOpen ? (
         <aside className="tutorial panel">
           <div className="tutorial-head">
