@@ -15,7 +15,7 @@ const PERSON_LABELS = new Map([
   ["Henderson", "Henderson Vicente"],
   ["Lucas", "Lucas Cardoso"],
   ["Luiz", "Luiz Cl\u00e1udio"],
-  ["Matheus", "Matheus Abreu"],
+  ["Matheus", "Abreu"],
   ["Odirene", "Odirene Braga"],
   ["Odorico", "Odorico Monteiro"],
   ["Odorico_Verso.001", "Odorico Monteiro"],
