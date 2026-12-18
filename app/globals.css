@@ -1,0 +1,64 @@
+:root {
+  color-scheme: dark;
+  --gold: #f4d58a;
+  --muted: rgba(232, 241, 244, .72);
+  --glass: rgba(9, 25, 34, .62);
+  --glass-border: rgba(255, 255, 255, .14);
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: #07131c;
+  color: #f5f5ee;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.experience { position: fixed; inset: 0; }
+.canvas { position: absolute !important; inset: 0; }
+.loading-screen { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, rgba(21,77,75,.62), rgba(4,15,23,.98) 72%); opacity: 1; transition: opacity .65s ease; }
+.loading-screen.is-fading { opacity: 0; pointer-events: none; }
+.loading-card { width: min(420px, calc(100vw - 40px)); padding: 30px; border: 1px solid rgba(244,213,138,.38); border-radius: 26px; background: rgba(7,25,33,.76); box-shadow: 0 24px 80px rgba(0,0,0,.42); text-align: center; backdrop-filter: blur(18px); }
+.loading-kicker { margin: 0 0 12px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .18em; }
+.loading-card h2 { margin: 0; font: 500 30px Georgia, serif; }
+.loading-card p { margin: 10px 0 22px; color: var(--muted); font-size: 13px; }
+.loading-progress { height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.1); }
+.loading-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b6883d, #f4d58a, #fff1b8); transition: width .22s ease; }
+.loading-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+.loading-meta strong { color: var(--gold); font-size: 13px; }
+.loading-meta span { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loading-item { overflow: hidden; margin-top: 8px; color: rgba(232,241,244,.48); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.38) 100%); }
+.topbar { position: absolute; z-index: 2; top: clamp(20px, 4vh, 42px); left: 50%; width: min(92vw, 720px); transform: translateX(-50%); text-align: center; text-shadow: 0 2px 24px rgba(0,0,0,.5); pointer-events: none; }
+.eyebrow { margin: 0 0 8px; color: var(--gold); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+h1 { margin: 0; font-family: Georgia, serif; font-size: clamp(36px, 6vw, 70px); font-weight: 500; letter-spacing: .025em; }
+.subtitle { margin: 10px 0 0; color: var(--muted); font-size: clamp(13px, 1.8vw, 16px); }
+.panel { border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass); box-shadow: 0 18px 60px rgba(0,0,0,.22); backdrop-filter: blur(16px); }
+.tutorial { position: absolute; z-index: 3; top: 24px; right: 38px; width: min(478px, calc(100vw - 48px)); padding: 24px; border-color: rgba(244,213,138,.38); border-radius: 28px; }
+.tutorial.is-hidden { display: none; }
+.tutorial-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tutorial-kicker { margin: 0 0 6px; color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.tutorial h2 { margin: 0; font: 500 30px Georgia, serif; }
+.icon-button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--glass-border); border-radius: 50%; background: rgba(255,255,255,.05); color: #fff; font-size: 27px; line-height: 1; }
+.tutorial-item { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; min-height: 94px; margin-top: 16px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.09); border-radius: 20px; background: rgba(255,255,255,.045); color: var(--muted); font-size: 14px; line-height: 1.4; }
+.tutorial-item > span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: rgba(244,213,138,.09); color: var(--gold); font-size: 28px; }
+.tutorial-item > span svg { display: block; }
+.mouse-tutorial-icon { width: 54px; height: 60px; overflow: visible; }
+.mouse-tutorial-icon .mouse-body { fill: none; stroke: rgba(232,241,244,.9); stroke-width: 1.5; }
+.mouse-tutorial-icon .active-zone { fill: rgba(244,213,138,.78); stroke: none; }
+.mouse-tutorial-icon .mouse-line { fill: none; stroke: rgba(232,241,244,.9); stroke-width: 1.2; stroke-linecap: round; }
+.mouse-tutorial-icon .motion { fill: none; stroke: var(--gold); stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+.mouse-tutorial-icon .active-wheel { fill: rgba(244,213,138,.88); }
+.tutorial-item strong { display: block; margin-bottom: 4px; color: #f5f5ee; font-size: 15px; }
+.tutorial-footer { margin: 20px 2px 0; color: var(--muted); font-size: 13px; }
+.reopen { position: absolute; z-index: 3; top: 24px; right: 24px; }
+.bottom-ui { position: absolute; z-index: 3; left: 50%; bottom: 24px; width: min(94vw, 900px); transform: translateX(-50%); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 14px; }
+.control { min-height: 42px; padding: 9px 15px; border: 1px solid var(--glass-border); border-radius: 999px; background: rgba(255,255,255,.055); color: #f5f5ee; font-size: 13px; }
+.control[aria-pressed="true"] { border-color: rgba(244,213,138,.52); color: var(--gold); }
+.audio-toggle { display: grid; place-items: center; width: 42px; padding: 0; }
+.volume { display: flex; align-items: center; gap: 9px; padding: 0 5px; color: var(--muted); font-size: 13px; }
+.volume input { width: 130px; accent-color: var(--gold); }
+.error { position: absolute; z-index: 4; top: 16px; left: 50%; transform: translateX(-50%); width: min(92vw, 700px); padding: 12px 16px; border: 1px solid rgba(255,190,120,.45); border-radius: 12px; background: rgba(45,20,15,.94); color: #fff2df; font-size: 13px; }
+@media (max-width: 620px) { .tutorial { top: 14px; right: 14px; } .reopen { top: 14px; right: 14px; } .bottom-ui { bottom: 12px; } .controls { justify-content: flex-start; } }
