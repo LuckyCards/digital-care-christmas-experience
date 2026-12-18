@@ -18,10 +18,11 @@ export const useExperienceStore = create<ExperienceState>((set) => ({
   lightsEnabled: true,
   rotateEnabled: true,
   musicMuted: true,
-  volume: 0.04,
+  // Normalized slider value; 100% maps to the audio element's 10% maximum.
+  volume: 0.4,
   setSnowEnabled: (snowEnabled) => set({ snowEnabled }),
   setLightsEnabled: (lightsEnabled) => set({ lightsEnabled }),
   setRotateEnabled: (rotateEnabled) => set({ rotateEnabled }),
   setMusicMuted: (musicMuted) => set({ musicMuted }),
-  setVolume: (volume) => set({ volume }),
+  setVolume: (volume) => set({ volume: Math.max(0, Math.min(1, volume)) }),
 }));

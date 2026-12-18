@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { useExperienceStore } from "@/store/useExperienceStore";
 
+const MAX_AUDIO_VOLUME = 0.1;
+
 export function AudioControl() {
   const audio = useRef<HTMLAudioElement | null>(null);
   const muted = useExperienceStore((state) => state.musicMuted);
@@ -11,13 +13,13 @@ export function AudioControl() {
   const setMuted = useExperienceStore((state) => state.setMusicMuted);
   const setVolume = useExperienceStore((state) => state.setVolume);
 
-  useEffect(() => { if (audio.current) audio.current.volume = volume; }, [volume]);
+  useEffect(() => { if (audio.current) audio.current.volume = volume * MAX_AUDIO_VOLUME; }, [volume]);
 
   useEffect(() => {
     let started = false;
     const startOnFirstInteraction = () => {
       if (started || !audio.current) return;
-      audio.current.volume = volume;
+      audio.current.volume = volume * MAX_AUDIO_VOLUME;
       audio.current.muted = false;
       audio.current.play().then(() => {
         started = true;
@@ -32,7 +34,7 @@ export function AudioControl() {
   const toggle = async () => {
     if (!audio.current) return;
     if (audio.current.paused) {
-      audio.current.volume = volume;
+      audio.current.volume = volume * MAX_AUDIO_VOLUME;
       await audio.current.play();
       setMuted(false);
     } else {

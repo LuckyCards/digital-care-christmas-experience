@@ -215,7 +215,7 @@ function SceneContent() {
       <Stars radius={25} depth={12} count={180} factor={1.5} saturation={0} fade speed={0.2} />
       <Snowfall enabled={snowEnabled} count={900} size={0.065} speedScale={1} />
       <Snowfall enabled={snowEnabled} count={320} size={0.12} speedScale={0.55} />
-      <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.055} enablePan screenSpacePanning panSpeed={0.9} autoRotateSpeed={0.18} minDistance={10} maxDistance={23} minPolarAngle={Math.PI * 0.22} maxPolarAngle={Math.PI * 0.57} target={[0, 4.1, 0]} mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} onStart={pauseRotation} onEnd={resumeRotation} />
+      <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.055} enablePan screenSpacePanning panSpeed={0.9} autoRotateSpeed={0.18} minDistance={10} maxDistance={23} minPolarAngle={Math.PI * 0.22} maxPolarAngle={Math.PI / 2 + THREE.MathUtils.degToRad(5)} target={[0, 4.1, 0]} mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }} onStart={pauseRotation} onEnd={resumeRotation} />
     </>
   );
 }
