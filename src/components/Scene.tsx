@@ -62,7 +62,7 @@ function Snowfall({ enabled, count, size, speedScale }: { enabled: boolean; coun
 }
 
 function SceneContent() {
-  const { scene } = useGLTF("/assets/ARVORE.glb");
+  const { scene } = useGLTF("/assets/Cenario.glb");
   const tree = useRef<THREE.Group>(null);
   const controls = useRef<any>(null);
   const rotateEnabled = useExperienceStore((state) => state.rotateEnabled);
@@ -75,6 +75,17 @@ function SceneContent() {
   const clickCount = useRef(0);
   const frenzyStartedAt = useRef<number | null>(null);
   const interactiveTargets = useMemo(() => {
+    const chair = scene.getObjectByName("CADEIRA");
+    if (chair) {
+      const hoverArea = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.78, 0.62),
+        new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }),
+      );
+      hoverArea.name = "OdoricoHoverArea";
+      hoverArea.position.y = 0.16;
+      chair.add(hoverArea);
+    }
+
     const targets: THREE.Object3D[] = [];
     const targetByObjectId = new Map<number, THREE.Object3D>();
     scene.traverse((object) => {
@@ -249,6 +260,12 @@ function SceneContent() {
         personName = PERSON_LABELS.get(object.name) ?? object.name;
         break;
       }
+      let candidate: THREE.Object3D | null = intersection.object;
+      while (candidate && candidate.name !== "OdoricoHoverArea") candidate = candidate.parent;
+      if (candidate) {
+        personName = "Odorico Monteiro";
+        break;
+      }
     }
     setHoveredPerson(personName ? { name: personName, x: event.clientX, y: event.clientY } : null);
   };
@@ -260,7 +277,7 @@ function SceneContent() {
 
   return (
     <>
-      <Environment files="/assets/NightSkyHDRI004_4K_HDR.exr" background resolution={1024} />
+      <Environment files="/assets/NightSkyHDRI004_4K_HDR.exr" background resolution={512} />
       <ambientLight intensity={0.65} color="#b9d6d0" />
       <directionalLight castShadow position={[-4, 8, 5]} intensity={2.2} color="#c5e3ef" />
       <pointLight position={[3, 4, 4]} intensity={75} distance={13} color="#ffc879" />
@@ -279,7 +296,7 @@ function SceneContent() {
 
 export function Scene() {
   const setHoveredPerson = useExperienceStore((state) => state.setHoveredPerson);
-  return <Canvas className="canvas" camera={{ position: [0.45, 4.6, 16], fov: 38, near: 0.1, far: 100 }} shadows gl={{ antialias: true }} onPointerLeave={() => setHoveredPerson(null)} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}><SceneContent /></Canvas>;
+  return <Canvas className="canvas" camera={{ position: [0.45, 4.6, 16], fov: 38, near: 0.1, far: 100 }} dpr={[1, 1.5]} shadows gl={{ antialias: true }} onPointerLeave={() => setHoveredPerson(null)} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}><SceneContent /></Canvas>;
 }
 
-useGLTF.preload("/assets/ARVORE.glb");
+useGLTF.preload("/assets/Cenario.glb");
